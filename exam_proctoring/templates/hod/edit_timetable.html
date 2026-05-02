@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit TimeTable - Exam Proctoring System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary-color: #0f2027; --secondary-color: #203a43; --accent-color: #2c5364; --light-bg: #f8f9fa; }
+        body { background-color: var(--light-bg); font-family: 'Segoe UI', sans-serif; }
+        .sidebar { position: fixed; top: 0; left: 0; height: 100vh; width: 260px; background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%); color: white; padding-top: 20px; z-index: 1000; }
+        .nav-item { padding: 12px 25px; display: flex; align-items: center; color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-left: 4px solid white; }
+        .nav-item i { width: 25px; margin-right: 15px; }
+        .main-content { margin-left: 260px; padding: 20px; min-height: 100vh; }
+        .top-bar { background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .form-card { background: white; border-radius: 15px; padding: 40px; box-shadow: 0 2px 20px rgba(0,0,0,0.08); max-width: 1000px; margin: 0 auto; }
+        .form-label { font-weight: 600; color: var(--primary-color); margin-bottom: 8px; }
+        .form-control, .form-select { border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px; }
+        .btn-submit { background: linear-gradient(135deg, #f39c12, #e67e22); color: white; border: none; padding: 12px 50px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-cancel { background: #6c757d; color: white; padding: 12px 50px; border-radius: 8px; text-decoration: none; display: inline-block; }
+        .form-note { background: #fff4e5; border-left: 4px solid #f39c12; padding: 15px; border-radius: 5px; margin-bottom: 25px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header text-center">
+            <i class="fas fa-graduation-cap fa-2x"></i>
+            <h4>HOD Dashboard</h4>
+        </div>
+        <div class="nav-menu mt-4">
+            <a href="/myapp/adminhome/" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+            <a href="/myapp/view_timetable/" class="nav-item active"><i class="fas fa-chart-bar"></i><span>View timetable</span></a>
+            <a href="/myapp/logout/" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h2>Edit TimeTable</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Edit TimeTable</li>
+                </ol>
+            </nav>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-header text-center mb-4">
+                <h3>Update TimeTable</h3>
+                <p>Modify scheduling for the selected exam and subject</p>
+            </div>
+
+            <div class="form-note">
+                <i class="fas fa-edit"></i>
+                <strong>Update Mode:</strong> You are modifying the schedule for <b>{{ edata.EXAM.exam_name }}</b>.
+            </div>
+
+            <form action="/myapp/edit_timetable_post/" method="post">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label">Exam Name*</label>
+                    <select name="exam" class="form-select" required>
+                        {% for i in data %}
+                        <option value="{{ i.id }}" {% if i.id == edata.EXAM.id %}selected{% endif %}>
+                            {{ i.exam_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Subject Name*</label>
+                    <select name="SUBJECT" class="form-select" required>
+                        {% for i in val %}
+                        <option value="{{ i.id }}" {% if i.id == edata.SUBJECT.id %}selected{% endif %}>
+                            {{ i.subject }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Start Time *</label>
+                        <input type="time" name="start_time" class="form-control"
+                               value="{{ edata.start_time|time:'H:i' }}" required>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">End Time *</label>
+                        <input type="time" name="end_time" class="form-control"
+                               value="{{ edata.end_time|time:'H:i' }}" required>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn-submit me-2">
+                        <i class="fas fa-save me-2"></i>Update TimeTable
+                    </button>
+                    <a href="javascript:void(0);" onclick="history.back();" class="btn-cancel">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
